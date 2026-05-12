@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E-Basket Sniper Pro — Odds-API.io</title>
+<style>
+:root{--panel:#11162f;--line:#303a6c;--txt:#fff;--muted:#aab7ff;--green:#25f2b3;--cyan:#35c8ff;--red:#ff4f7b;--purple:#8b5cf6;--yellow:#ffd166}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top left,#1c0d41 0,#060814 35%,#03040b 100%);font-family:Arial,Helvetica,sans-serif;color:var(--txt)}
+.wrap{padding:18px 24px;max-width:1500px;margin:auto}
+.brand{letter-spacing:8px;color:#2cff9d;font-weight:900;font-size:14px;margin-bottom:20px}
+.top{display:flex;justify-content:space-between;gap:20px;align-items:flex-start}
+h1{font-size:56px;margin:0 0 12px;font-weight:950;text-shadow:0 3px 0 #000}
+.sub{color:var(--muted);font-size:20px;margin-bottom:32px}
+.status{background:#11162f;border:1px solid var(--line);border-radius:24px;padding:18px 24px;min-width:330px;box-shadow:0 20px 60px #0008}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--red);margin-right:12px}.dot.ok{background:var(--green)}.status b{font-size:20px}.status small{display:block;color:var(--muted);font-size:15px;margin-top:9px}
+.grid{display:grid;grid-template-columns:390px 1fr;gap:30px}
+.card,.empty,.game{background:linear-gradient(180deg,#121733,#0c1023);border:1px solid var(--line);border-radius:22px;box-shadow:0 20px 60px #0006}
+.card{padding:24px}.empty{padding:30px}.game{padding:22px;margin-bottom:16px}
+h2{font-size:32px;margin:0 0 20px}h3{font-size:26px;margin:28px 0 14px}
+label{display:block;color:var(--muted);font-size:16px;margin:14px 0 8px}
+input,select{width:100%;background:#070918;color:#fff;border:1px solid #39436e;border-radius:14px;padding:14px 16px;font-size:16px;outline:none}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{border:0;border-radius:16px;padding:14px 20px;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--purple),var(--cyan));cursor:pointer;font-size:15px}
+.ghost{background:#1a2045;border:1px solid var(--line)}.active{background:linear-gradient(135deg,var(--green),var(--cyan))}
+.note{border:1px solid #8957ff;background:#211942;border-radius:16px;padding:16px;margin:20px 0;font-size:17px;line-height:1.35}
+.filters{display:flex;gap:12px;justify-content:flex-end;margin-bottom:24px;flex-wrap:wrap}
+.gameTop{display:flex;justify-content:space-between;gap:14px}.teams{font-size:23px;font-weight:950}.meta{color:var(--muted);margin-top:8px}
+.badge{border-radius:999px;padding:10px 14px;font-weight:950;font-size:14px;white-space:nowrap}
+.green{background:#073b2d;color:#3dffbf;border:1px solid #2cffb3}.observe{background:#3d3410;color:#ffd166;border:1px solid #ffd166}.avoid{background:#3a1220;color:#ff7b9d;border:1px solid #ff4f7b}
+.metrics{display:grid;grid-template-columns:repeat(5,minmax(110px,1fr));gap:10px;margin-top:16px}.metric{background:#070918;border:1px solid #26305c;border-radius:14px;padding:12px}.metric span{display:block;color:var(--muted);font-size:12px}.metric b{font-size:19px}
+.reason{margin-top:16px;color:#dce2ff;line-height:1.45}.actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.table{width:100%;border-collapse:collapse;margin-top:12px}.table th,.table td{border-bottom:1px solid #293160;padding:10px;text-align:left}.table th{color:var(--muted)}
+.debug{white-space:pre-wrap;font-family:monospace;font-size:12px;background:#070918;border:1px solid #26305c;border-radius:14px;padding:12px;color:#aab7ff;max-height:180px;overflow:auto}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.top{display:block}.status{margin:20px 0}h1{font-size:40px}.metrics{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top">
+  <div><div class="brand">ODDS-API.IO REAL DATA MODE</div><h1>E-Basket Sniper Pro</h1><div class="sub">Conectado no padrão Odds-API.io. Sem jogo fake.</div></div>
+  <div class="status"><b><span id="dot" class="dot"></span><span id="statusText">Conectando Odds-API.io...</span></b><small id="clock">--:--:--</small></div>
+</div>
+<div class="grid">
+<aside class="card">
+<h2>Fonte real</h2>
+<label>Endpoint</label><input id="endpoint" value="/api/live">
+<button id="saveBtn">Salvar e atualizar</button>
+<div class="note"><b>Key embutida no backend.</b><br>Este arquivo usa Odds-API.io. Não deixe o repositório público.</div>
+
+<h3>Filtro de busca</h3>
+<label>Esporte na API</label>
+<select id="sport">
+  <option value="basketball">basketball</option>
+  <option value="esports">esports</option>
+  <option value="football">football</option>
+</select>
+<label>Bookmaker</label>
+<input id="bookmakers" value="Superbet,Bet365,Unibet">
+<label>Limite de eventos</label>
+<input id="limit" type="number" value="20">
+
+<h3>Gatilho principal</h3>
+<label>Casa Q1 ≥</label><input id="homeQ1Min" type="number" value="12">
+<label>Linha alvo ≥</label><input id="targetLine" type="number" value="50">
+<label>Odd ideal</label><div class="row"><input id="oddMin" value="1.42"><input id="oddMax" value="1.55"></div>
+
+<h3>Velocidade</h3>
+<label>Atualizar a cada segundos</label><input id="refreshSec" type="number" value="8">
+
+<h3>Histórico local</h3>
+<table class="table"><thead><tr><th>Tipo</th><th>Total</th></tr></thead><tbody><tr><td>Green</td><td id="greenCount">0</td></tr><tr><td>Red</td><td id="redCount">0</td></tr></tbody></table>
+</aside>
+
+<main>
+<div style="display:flex;justify-content:space-between;gap:15px;align-items:center;flex-wrap:wrap"><h2>Sinais ao vivo</h2><div class="filters"><button class="active" data-filter="all">Todos</button><button class="ghost" data-filter="green">Green</button><button class="ghost" data-filter="observe">Observar</button><button class="ghost" data-filter="avoid">Evitar</button></div></div>
+<div id="list" class="empty"><h2>Carregando fonte real...</h2><p style="color:var(--muted);font-size:18px">Buscando eventos e odds na Odds-API.io.</p></div>
+</main>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);let filter='all',games=[],timer=null,lastData=null;
+function tickClock(){$('clock').textContent=new Date().toLocaleTimeString('pt-BR')}setInterval(tickClock,1000);tickClock();
+function norm(v){return Number(String(v??'0').replace(',','.'))||0}
+function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function analyze(g){
+ const hmin=norm($('homeQ1Min').value),target=norm($('targetLine').value),omin=norm($('oddMin').value),omax=norm($('oddMax').value);
+ const hq1=norm(g.homeQ1),hs=norm(g.homeScore),as=norm(g.awayScore),q=String(g.quarter||g.status||'').toUpperCase(),line=norm(g.teamTotalLine||target),odd=norm(g.teamTotalOdd);
+ let score=35,r=[];
+ if(q.includes('LIVE')||q.includes('AO VIVO')||q.includes('Q1')||q.includes('1'))score+=8;
+ if(hq1>=hmin){score+=28;r.push(`Casa Q1 com ${hq1}+ pontos: gatilho principal ativo.`)}
+ if(line&&line<=target){score+=12;r.push(`Linha ${line} dentro/alvo de over ${target}+.`)}
+ if(odd>=omin&&odd<=omax){score+=14;r.push(`Odd ${odd.toFixed(2)} dentro do range ideal.`)}
+ if(hs>as&&hs){score+=5;r.push('Casa na frente, leitura favorece continuidade ofensiva.')}
+ if((hs+as)>=24&&(q.includes('Q1')||q.includes('1')||q.includes('LIVE'))){score+=8;r.push('Ritmo inicial/live forte.')}
+ if(hq1&&hq1<8){score-=18;r.push('Casa Q1 baixa: risco de ritmo falso.')}
+ if(odd>1.70){score-=12;r.push('Odd alta demais para sinal seguro.')}
+ if(line>target+8){score-=12;r.push('Linha inflada acima do alvo.')}
+ if(!g.hasDetailedScore){score-=5;r.push('API trouxe odds, mas não trouxe placar por quarto; sinal precisa de confirmação visual na Superbet.')}
+ score=Math.max(0,Math.min(100,Math.round(score)));
+ let cls=score>=78?'green':score>=58?'observe':'avoid';
+ let label=cls==='green'?'ENTRADA FORTE':cls==='observe'?'OBSERVAR':'EVITAR';
+ if(!r.length)r.push('Dados insuficientes para sinal forte.');
+ return {...g,score,cls,label,reasons:r}
+}
+function setStatus(ok,msg){$('dot').className=ok?'dot ok':'dot';$('statusText').textContent=msg}
+function buildUrl(){
+ const base=($('endpoint').value.trim()||'/api/live');
+ const params=new URLSearchParams({sport:$('sport').value,bookmakers:$('bookmakers').value,limit:$('limit').value});
+ return base+(base.includes('?')?'&':'?')+params.toString()+'&t='+Date.now();
+}
+async function load(){
+ try{
+  const r=await fetch(buildUrl());
+  const data=await r.json(); lastData=data;
+  if(!r.ok)throw new Error(data.error||'Erro na API');
+  games=(data.games||[]).map(analyze).sort((a,b)=>b.score-a.score);
+  setStatus(!!data.connected,data.connected?'Odds-API.io conectada':'Fonte real não conectada');
+  render(data);
+ }catch(e){
+  games=[];setStatus(false,'Fonte real não conectada');
+  $('list').className='empty';$('list').innerHTML=`<h2>Fonte real não conectada</h2><p style="color:var(--muted);font-size:18px">${esc(e.message)}</p>`;
+ }
+}
+function render(data){
+ updateHistory();
+ const arr=games.filter(g=>filter==='all'||g.cls===filter);
+ const list=$('list');
+ if(!arr.length){
+  list.className='empty';
+  list.innerHTML=`<h2>Nenhum jogo compatível carregado</h2><p style="color:var(--muted);font-size:18px">${esc(data?.warning||data?.note||'API conectada, mas sem eventos/odds compatíveis agora.')}</p><h3>Debug</h3><div class="debug">${esc(JSON.stringify(data?.debug||data?.errors||{},null,2))}</div>`;
+  return;
+ }
+ list.className='';
+ list.innerHTML=arr.map((g,i)=>`<div class="game"><div class="gameTop"><div><div class="teams">${esc(g.home)} x ${esc(g.away)}</div><div class="meta">${esc(g.league)} • ${esc(g.status||g.quarter||'Evento')} • ${esc(g.clock||'')}</div></div><div class="badge ${g.cls}">${g.label} ${g.score}/100</div></div><div class="metrics"><div class="metric"><span>Casa Q1</span><b>${g.homeQ1??'-'}</b></div><div class="metric"><span>Placar</span><b>${g.homeScore??'-'}-${g.awayScore??'-'}</b></div><div class="metric"><span>Linha time</span><b>${g.teamTotalLine??'-'}</b></div><div class="metric"><span>Odd</span><b>${g.teamTotalOdd??'-'}</b></div><div class="metric"><span>Casa</span><b>${esc(g.bookmaker||'-')}</b></div></div><div class="reason">${g.reasons.map(esc).join('<br>')}</div><div class="actions"><button onclick="mark(${i},'green')">Marcar Green</button><button class="ghost" onclick="mark(${i},'red')">Marcar Red</button></div></div>`).join('');
+}
+function mark(i,result){const g=games[i];const h=JSON.parse(localStorage.getItem('eb_history')||'[]');h.push({at:new Date().toISOString(),result,game:`${g.home} x ${g.away}`,score:g.score});localStorage.setItem('eb_history',JSON.stringify(h.slice(-500)));updateHistory()}
+function updateHistory(){const h=JSON.parse(localStorage.getItem('eb_history')||'[]');$('greenCount').textContent=h.filter(x=>x.result==='green').length;$('redCount').textContent=h.filter(x=>x.result==='red').length}
+document.querySelectorAll('[data-filter]').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('[data-filter]').forEach(b=>b.classList.remove('active'));btn.classList.add('active');filter=btn.dataset.filter;render(lastData||{})});
+$('saveBtn').onclick=()=>{setup();load()};function setup(){clearInterval(timer);timer=setInterval(load,Math.max(5,norm($('refreshSec').value)||8)*1000)}setup();load();
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "ebasket-sniper-pro-odds-api-io",
+  "version": "5.0.0",
+  "private": true,
+  "scripts": {
+    "build": "echo \"Static app - Vercel ready\""
+  },
+  "dependencies": {}
+}
